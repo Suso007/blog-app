@@ -168,6 +168,29 @@ model Post {
 }
 ```
 
+## Markdown Posts
+
+Besides posts created in the admin panel, the blog shows Markdown files from `content/posts/`. Each file becomes a post at `/blog/<file-name>` and appears in the homepage listing with the database posts.
+
+Start each file with front matter:
+
+```markdown
+---
+title: "Post title"
+excerpt: "One or two sentences shown on the card"
+category: "Education"
+date: "2026-12-31"
+coverImage: "https://example.com/cover.jpg"   # optional
+published: true                                # optional, defaults to true
+---
+
+## Your first heading
+
+Write the post in Markdown. Tables, lists and quotes are supported.
+```
+
+Markdown posts are edited as files, so they don't show in the admin dashboard.
+
 ## API Routes
 
 ### Authentication

@@ -5,8 +5,14 @@ import { formatDate } from '@/lib/utils'
 import { Calendar, Tag, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { BlogDetailClient } from './blog-detail-client'
+import { getMarkdownPost, renderMarkdown } from '@/lib/markdown-posts'
 
 async function getPost(slug: string) {
+  const markdownPost = getMarkdownPost(slug)
+  if (markdownPost) {
+    return { ...markdownPost, contentHtml: renderMarkdown(markdownPost.content) }
+  }
+
   const post = await prisma.post.findUnique({
     where: { slug },
   })
@@ -21,9 +27,10 @@ async function getPost(slug: string) {
 export default async function BlogDetailPage({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }) {
-  const post = await getPost(params.slug)
+  const { slug } = await params
+  const post = await getPost(slug)
 
   if (!post) {
     notFound()

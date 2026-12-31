@@ -14,6 +14,8 @@ interface Post {
   category: string
   coverImage?: string | null
   createdAt: Date
+  // Set for Markdown posts: the content already rendered to HTML
+  contentHtml?: string
 }
 
 export function BlogDetailClient({ post }: { post: Post }) {
@@ -77,12 +79,19 @@ export function BlogDetailClient({ post }: { post: Post }) {
           transition={{ delay: 0.3 }}
           className="prose prose-lg max-w-none"
         >
-          <div 
-            className="leading-relaxed text-foreground space-y-6"
-            dangerouslySetInnerHTML={{ 
-              __html: post.content.replace(/\n/g, '<br />') 
-            }}
-          />
+          {post.contentHtml ? (
+            <div
+              className="markdown-body text-foreground"
+              dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+            />
+          ) : (
+            <div 
+              className="leading-relaxed text-foreground space-y-6"
+              dangerouslySetInnerHTML={{ 
+                __html: post.content.replace(/\n/g, '<br />') 
+              }}
+            />
+          )}
         </motion.div>
       </motion.div>
     </article>
