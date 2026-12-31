@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isAuthenticated } from '@/lib/auth'
 import { generateSlug } from '@/lib/utils'
+import { getMarkdownPosts } from '@/lib/markdown-posts'
 
 // GET - Fetch all posts
 export async function GET(request: NextRequest) {
@@ -27,7 +28,22 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    return NextResponse.json(posts)
+    // The admin view (?all=true) lists only database posts, since Markdown
+    // posts are edited as files in content/posts.
+    if (showAll) {
+      return NextResponse.json(posts)
+    }
+
+    const markdownPosts = getMarkdownPosts().filter(
+      (post) => !category || category === 'All' || post.category === category
+    )
+
+    const allPosts = [...posts, ...markdownPosts].sort((a, b) => {
+      const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      return sortBy === 'asc' ? diff : -diff
+    })
+
+    return NextResponse.json(allPosts)
   } catch (error) {
     console.log(error)
 
